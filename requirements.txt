@@ -1,0 +1,8 @@
+# Install the matching CUDA-enabled torch build separately; see README.
+numpy==2.3.3
+scipy==1.16.3
+matplotlib==3.10.7
+pytorch-msssim==1.0.0
+h5py==3.14.0
+pillow==12.2.0
+torch==2.6.0

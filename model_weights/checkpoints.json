@@ -1,0 +1,55 @@
+{
+  "seed": 0,
+  "checkpoints": [
+    {
+      "path": "model_weights/2d/stage2.pt",
+      "seed": 0,
+      "sha256": "c38b82aab90792c9d06ecb5c4da1d1076f0f349d5d6dfe9544658e2eb4d4c6d4"
+    },
+    {
+      "path": "model_weights/3d/stage1.pt",
+      "seed": 0,
+      "sha256": "e044d944541152590eb6c422468a500a5a61624f4b4d20c90655f0a814e3eeec"
+    },
+    {
+      "path": "model_weights/3d/stage2.pt",
+      "seed": 0,
+      "sha256": "41fd8263d455b277b4d8d17f2e62ceb55c37a1077ccca590cf3191207b40846f"
+    },
+    {
+      "path": "model_weights/translated_3d/stage1.pt",
+      "seed": 0,
+      "sha256": "7f710c59ea0520583cf02db6a4860885a7d1cf2ed5fe12570e1ab59ad014466f"
+    },
+    {
+      "path": "model_weights/translated_3d/stage2.pt",
+      "seed": 0,
+      "sha256": "9701835fcf60073ce24f8ee071a4dea0e9a48524b143110d50ade00040ba57a6"
+    },
+    {
+      "path": "model_weights/2d/stage1.pt",
+      "seed": 0,
+      "sha256": "4a247b04ce78b4a0dce30deb93cbf6aedee3c3c09170f7c2f292e41e43dbeeb5"
+    },
+    {
+      "path": "model_weights/translator/rf.pt",
+      "seed": 0,
+      "sha256": "8088a34da1717287971d6ade4a9c3402c2ab3e5e21f8f2d4b42fe9a192f91e08"
+    },
+    {
+      "path": "model_weights/translator/spatial.pt",
+      "seed": 0,
+      "sha256": "be2a4d6d5e8726d65ee7a9807230c253deb28cb890462896e94d807a8c8fc908"
+    },
+    {
+      "path": "model_weights/arm/stage1.pt",
+      "seed": 0,
+      "sha256": "65ccad14ea4786a739a378a55a318498a9cd5b5acea688af20cd3cccbbe99ecd"
+    },
+    {
+      "path": "model_weights/arm/stage2.pt",
+      "seed": 0,
+      "sha256": "fac2dc815b01329e4488787477125425e4a552449cab7851d53e1d71fb87b9cf"
+    }
+  ]
+}

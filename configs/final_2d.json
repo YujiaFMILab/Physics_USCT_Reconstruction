@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "experiment": "final_2d",
+  "manifest": "paper_split_seed20260909.json",
+  "test_policy": "locked_until_all_models_and_inference_rules_are_frozen",
+  "data": {
+    "feature_splits": [
+      "train",
+      "validation"
+    ],
+    "expected_acquisitions": {
+      "train": 952,
+      "validation": 120
+    },
+    "rf_downsample": {
+      "time_stride": 2,
+      "receiver_stride": 1,
+      "transmit_stride": 4
+    },
+    "output_pixels": 256,
+    "output_fov_m": 0.13,
+    "ground_truth_blur_sigma_px": 0.8,
+    "evaluation_mask_radius_mm": 62.0,
+    "precision": {
+      "rf_source_minimum": "float32",
+      "rf_working": "float32",
+      "time_vector": "float64",
+      "dtft": "complex128",
+      "backprojection_internal": "complex64",
+      "cached_frequency_domain_rf": "complex64",
+      "physics_features": "float32",
+      "allow_fp16_rf": false
+    }
+  },
+  "physics": {
+    "frequencies_mhz": [
+      0.9,
+      1.1
+    ],
+    "acceptance_exclusion_elements_each_side": 63,
+    "demodulation_cutoffs_cycles_per_m": [
+      250.0,
+      500.0
+    ],
+    "lowpass": {
+      "type": "butterworth",
+      "order": 8
+    },
+    "cached_components": [
+      "real",
+      "imaginary",
+      "magnitude"
+    ],
+    "model_components": [
+      "real",
+      "imaginary"
+    ],
+    "input_channels": 9
+  },
+  "stage1": {
+    "initialization": "scratch",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "output": "sos_residual_from_tof",
+    "loss": {
+      "masked_l1": 1.0,
+      "gradient_difference": 2.0
+    },
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "schedule": "cosine",
+    "batch_size": 16,
+    "epochs": 250,
+    "augmentation": "D4",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "selection": "minimum_complete_validation_blurred_sos_mae"
+  },
+  "stage2_hybrid_drift": {
+    "enabled": true,
+    "initialization": "scratch",
+    "output": [
+      "raw_sos",
+      "raw_attenuation"
+    ],
+    "radii": [
+      0.02,
+      0.05,
+      0.2,
+      1.0
+    ],
+    "training_samples": 4,
+    "hybrid_blurred_sos_l1_weight": 10.0,
+    "ema": 0.999,
+    "learning_rate": 0.0001,
+    "weight_decay": 1e-05,
+    "batch_size": 8,
+    "epochs": 200,
+    "feature_noise_sigma": 0.03,
+    "selection": "minimum_complete_validation_sampled_raw_sos_mae",
+    "inference": "D4_8x1_pixelwise_median"
+  },
+  "runtime": {
+    "required_conda_environment": "any Python environment with requirements installed"
+  },
+  "public_training_recipe": {
+    "crossfit": false,
+    "stage2_training_condition": "full_train_model",
+    "paper_weight_inference_reproducible": true,
+    "exact_paper_training_reproduction": false
+  }
+}

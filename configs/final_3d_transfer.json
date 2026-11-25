@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "experiment": "final_3d_transfer_without_translation",
+  "manifest": "paper_split_seed20260909.json",
+  "test_policy": "locked_until_zero_shot_scratch_and_transfer_models_and_inference_rules_are_frozen",
+  "data": {
+    "expected_acquisitions": {
+      "train": 555,
+      "validation": 120,
+      "test": 120
+    },
+    "expected_phantoms": {
+      "train": 139,
+      "validation": 30,
+      "test": 30
+    },
+    "training_ground_truth_cache_dtype": "float16",
+    "evaluation_ground_truth": "original_mat_resampled_float32"
+  },
+  "initialization_artifacts": {
+    "selection_source": "2D validation only; no 3D validation or test selection",
+    "stage1": {
+      "path": "model_weights/2d/stage1.pt",
+      "sha256": "4a247b04ce78b4a0dce30deb93cbf6aedee3c3c09170f7c2f292e41e43dbeeb5"
+    },
+    "stage2": {
+      "path": "model_weights/2d/stage2.pt",
+      "sha256": "c38b82aab90792c9d06ecb5c4da1d1076f0f349d5d6dfe9544658e2eb4d4c6d4"
+    }
+  },
+  "regimes": {
+    "transfer": {
+      "stage1_initialization": "frozen_2d_stage1_then_finetune",
+      "stage2_initialization": "frozen_2d_hybrid_drift_then_finetune"
+    }
+  },
+  "stage1": {
+    "target": "gaussian_sigma_0p8_sos",
+    "loss": {
+      "masked_l1": 1.0,
+      "gradient_difference": 2.0
+    },
+    "epochs": 200,
+    "batch_size": 16,
+    "learning_rate": {
+      "scratch": 0.001,
+      "transfer": 0.0002
+    },
+    "weight_decay": 1e-05,
+    "scheduler": {
+      "type": "CosineAnnealingLR",
+      "T_max_epochs": 200,
+      "eta_min": 0.0,
+      "restart": false,
+      "fresh_start_required": true
+    },
+    "augmentation": "D4",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "selection": "minimum_complete_validation_raw_sos_mae"
+  },
+  "stage2_hybrid_drift": {
+    "target": [
+      "raw_sos",
+      "raw_attenuation"
+    ],
+    "epochs": 200,
+    "epoch_80_role": "evaluation_milestone_only",
+    "training_samples": 4,
+    "hybrid_blurred_sos_l1_weight": 10.0,
+    "hybrid_blur_sigma_px": 0.8,
+    "learning_rate": {
+      "scratch": 0.0001,
+      "transfer": 0.0001
+    },
+    "weight_decay": 1e-05,
+    "batch_size": 8,
+    "feature_noise_sigma": 0.0,
+    "ema": 0.999,
+    "scheduler": {
+      "type": "CosineAnnealingLR",
+      "T_max_epochs": 200,
+      "eta_min": 0.0,
+      "restart": false,
+      "fresh_start_required": true,
+      "resume_from_80_epoch_schedule_allowed": false
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "selection": "minimum_complete_validation_sampled_raw_sos_mae",
+    "retain": [
+      "best",
+      "final",
+      "epoch_80"
+    ],
+    "inference": "D4_8x1_pixelwise_median"
+  },
+  "runtime": {
+    "required_conda_environment": "any Python environment with requirements installed"
+  },
+  "public_training_recipe": {
+    "crossfit": false,
+    "stage2_training_condition": "full_train_model",
+    "paper_weight_inference_reproducible": true,
+    "exact_paper_training_reproduction": false
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "experiment": "main_2d",
+  "purpose": "Main Stage-1/Stage-2 training, no cross-fitting in the public recipe",
+  "manifest": "paper_split_seed20260909.json",
+  "fixed_settings": {
+    "input": "TOF + {0.9,1.1 MHz} x {250,500 cycles/m} x {Re,Im}",
+    "architecture_widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "initialization": "scratch",
+    "loss": "masked L1 + 2 x GDL against the assigned training target",
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "schedule": "cosine",
+    "batch_size": 16,
+    "epochs": 250,
+    "augmentation": "D4",
+    "checkpoint_selection": "minimum complete-validation raw-GT SoS MAE",
+    "test_split_accessed": false,
+    "stage1_seed": 0
+  },
+  "primary_arms": [
+    {
+      "name": "target_blur0p8",
+      "target_blur_sigma_px": 0.8
+    }
+  ],
+  "evaluation": {
+    "target": "raw GT for every arm",
+    "metrics": [
+      "MAE",
+      "RMSE",
+      "bias",
+      "MS-SSIM",
+      "1-3 mm detail MAE"
+    ],
+    "ms_ssim_range_ms": [
+      1400.0,
+      1600.0
+    ],
+    "ms_ssim_exterior_fill_ms": 1500.0,
+    "independent_unit": "phantom",
+    "levels": {
+      "stage1": "diagnostic only",
+      "stage2": "primary target-ablation endpoint"
+    }
+  },
+  "full_chain_protocol": {
+    "stage1": "Train the main sigma-0.8 target model with seed 0; select by complete-validation raw-GT MAE.",
+    "round2": "Full-training Stage-1 predictions, without cross-fitting.",
+    "stage2": {
+      "model": "canonical hybrid Drift Stage 2",
+      "seeds": [
+        0
+      ],
+      "settings": "Main hybrid drift settings; full-training Stage-1 inputs in the public recipe.",
+      "drift_supervision_target": "raw GT SoS + raw GT attenuation for both arms",
+      "target_blurred_before_drift_loss": false,
+      "auxiliary_blur": "Applied only to the lambda=10 ensemble-mean SoS L1 term."
+    }
+  }
+}

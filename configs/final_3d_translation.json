@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "experiment": "final_raw_3d_vs_raw_plus_translated_3d",
+  "manifest": "paper_split_seed20260909.json",
+  "test_policy": "locked_until_translator_augmented_reconstruction_and_inference_are_frozen",
+  "raw_reference": {
+    "config": "configs/final_3d_transfer.json",
+    "metrics": "results/3d_transfer/final_validation_metrics.json",
+    "selected_regime": "transfer",
+    "description": "TOF plus eight raw-3D channels; completed 2D-to-3D transfer arm"
+  },
+  "data": {
+    "expected_acquisitions": {
+      "train": 555,
+      "validation": 120,
+      "test": 120
+    },
+    "expected_phantoms": {
+      "train": 139,
+      "validation": 30,
+      "test": 30
+    },
+    "translator_rf_source_minimum_dtype": "float32",
+    "translator_rf_working_dtype": "float32",
+    "translator_rf_cache_dtype": "float32",
+    "frequency_domain_rf_dtype": "complex64",
+    "physics_feature_dtype": "float32",
+    "training_ground_truth_cache_dtype": "float16",
+    "evaluation_ground_truth": "original_mat_resampled_float32"
+  },
+  "translator": {
+    "architecture": "center_plane_time_domain_groupnorm_unet",
+    "widths": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "initialization": "random",
+    "residual_connection": false,
+    "seed": 0,
+    "source_crop_indices": [
+      1264,
+      2160
+    ],
+    "time_decimation": 2,
+    "samples_after_decimation": 448,
+    "normalization": "per_acquisition_median_peak_over_acceptance_traces",
+    "dead_transmit_qc_relative_peak": 0.01,
+    "always_excluded_transmitters": [
+      0
+    ],
+    "target": "paired_2d_time_domain_rf",
+    "loss": "pure_relative_complex_dtft_squared_error",
+    "loss_frequencies_mhz": [
+      0.9,
+      1.1
+    ],
+    "loss_receiver_mask": "all_receivers",
+    "epochs": 100,
+    "steps_per_epoch": 1200,
+    "batch_size": 8,
+    "cache_chunk_acquisitions": 2,
+    "learning_rate": 0.0002,
+    "weight_decay": 1e-05,
+    "scheduler": {
+      "type": "CosineAnnealingLR",
+      "T_max_epochs": 100,
+      "eta_min": 0.0
+    },
+    "validation_every_epochs": 5,
+    "selection": "minimum_complete_validation_relative_complex_dtft_error"
+  },
+  "translated_feature_generation": {
+    "waveform_usage": "splice_translated_105_to_180us_crop_into_normalized_raw_3d_full_record",
+    "outside_crop": "normalized_raw_3d",
+    "tof_seed": "existing_raw_3d_tof",
+    "frequencies_mhz": [
+      0.9,
+      1.1
+    ],
+    "cutoffs_cycles_per_m": [
+      250.0,
+      500.0
+    ],
+    "filter": "butterworth_order_8"
+  },
+  "stage1": {
+    "input_order": [
+      "tof",
+      "raw_3d_8",
+      "translated_8"
+    ],
+    "input_channels": 17,
+    "initialization": "copy_clean_2d_tof_and_raw_weights_zero_translated_weights",
+    "initialization_artifact": {
+      "path": "model_weights/2d/stage1.pt",
+      "sha256": "4a247b04ce78b4a0dce30deb93cbf6aedee3c3c09170f7c2f292e41e43dbeeb5"
+    },
+    "exact_initial_function": "clean_2d_prior_on_tof_plus_raw_3d",
+    "target": "gaussian_sigma_0p8_sos",
+    "loss": {
+      "masked_l1": 1.0,
+      "gradient_difference": 2.0
+    },
+    "epochs": 200,
+    "batch_size": 16,
+    "learning_rate": 0.0002,
+    "weight_decay": 1e-05,
+    "scheduler": {
+      "type": "CosineAnnealingLR",
+      "T_max_epochs": 200,
+      "eta_min": 0.0
+    },
+    "augmentation": "D4",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "selection": "minimum_complete_validation_raw_sos_mae"
+  },
+  "stage2_hybrid_drift": {
+    "condition_order": [
+      "stage1_prediction",
+      "raw_3d_round2_8",
+      "translated_round2_8"
+    ],
+    "condition_channels": 17,
+    "model_input_channels_including_two_latent_channels": 19,
+    "initialization": "copy_clean_2d_latent_prediction_and_raw_weights_zero_translated_weights",
+    "initialization_artifact": {
+      "path": "model_weights/2d/stage2.pt",
+      "sha256": "c38b82aab90792c9d06ecb5c4da1d1076f0f349d5d6dfe9544658e2eb4d4c6d4"
+    },
+    "target": [
+      "raw_sos",
+      "raw_attenuation"
+    ],
+    "epochs": 200,
+    "training_samples": 4,
+    "hybrid_blurred_sos_l1_weight": 10.0,
+    "hybrid_blur_sigma_px": 0.8,
+    "learning_rate": 0.0001,
+    "weight_decay": 1e-05,
+    "batch_size": 8,
+    "feature_noise_sigma": 0.0,
+    "ema": 0.999,
+    "scheduler": {
+      "type": "CosineAnnealingLR",
+      "T_max_epochs": 200,
+      "eta_min": 0.0
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "selection": "minimum_complete_validation_sampled_raw_sos_mae",
+    "retain": [
+      "best",
+      "final",
+      "epoch_80"
+    ],
+    "inference": "D4_8x1_pixelwise_median"
+  },
+  "runtime": {
+    "required_conda_environment": "any Python environment with requirements installed"
+  },
+  "public_training_recipe": {
+    "crossfit": false,
+    "stage2_training_condition": "full_train_model",
+    "paper_weight_inference_reproducible": true,
+    "exact_paper_training_reproduction": false
+  }
+}
